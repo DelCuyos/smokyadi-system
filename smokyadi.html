@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMOKYADI – Online Vape Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #e0528a;
+    --pink-light: #f7c0d8;
+    --pink-dark: #9b2057;
+    --pink-glow: #ff6eb4;
+    --bg-dark: #0d0008;
+    --bg-card: #1a0010;
+    --bg-card2: #230015;
+    --text: #fff5f9;
+    --text-muted: #c9a0b8;
+    --accent: #ff3d8b;
+    --green: #2ecc71;
+    --yellow: #f1c40f;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'Outfit', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(224,82,138,0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 80%, rgba(155,32,87,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 60% 30%, rgba(255,61,139,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .smoke-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.13;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='smoke'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='6' seed='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23smoke)' opacity='1'/%3E%3C/svg%3E");
+    background-size: cover;
+  }
+  .page { position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 70px;
+    background: rgba(13,0,8,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(224,82,138,0.25);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-img {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #e0528a, #9b2057);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: #fff;
+    border: 2px solid rgba(255,110,180,0.5);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .logo-img svg { width: 30px; height: 30px; }
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 2rem; letter-spacing: 2px;
+    background: linear-gradient(90deg, #ff6eb4, #fff, #ff3d8b);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo-tagline { font-size: 0.62rem; color: var(--text-muted); letter-spacing: 3px; text-transform: uppercase; margin-top: -4px; }
+  .nav-links { display: flex; gap: 1.8rem; }
+  .nav-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 0.9rem;
+    letter-spacing: 1px; text-transform: uppercase; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--pink-glow); }
+  .nav-links a.active { color: #fff; }
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+  .btn {
+    padding: 8px 20px; border-radius: 30px; font-family: var(--font-body);
+    font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none;
+    transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #e0528a, #9b2057);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(224,82,138,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 28px rgba(224,82,138,0.6); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid rgba(224,82,138,0.5);
+    color: var(--pink-glow);
+  }
+  .btn-outline:hover { background: rgba(224,82,138,0.12); }
+  .cart-btn {
+    position: relative;
+    background: rgba(224,82,138,0.15);
+    border: 1px solid rgba(224,82,138,0.35);
+    color: var(--text); padding: 8px 16px;
+    border-radius: 30px; cursor: pointer; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .cart-btn:hover { background: rgba(224,82,138,0.25); }
+  .cart-badge {
+    position: absolute; top: -6px; right: -6px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-size: 0.65rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* SECTIONS */
+  section { display: none; }
+  section.active { display: block; }
+
+  /* HERO */
+  .hero {
+    min-height: calc(100vh - 70px);
+    display: flex; align-items: center;
+    padding: 4rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-content { max-width: 620px; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(224,82,138,0.15);
+    border: 1px solid rgba(224,82,138,0.4);
+    color: var(--pink-glow);
+    font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 30px; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 6.5rem);
+    line-height: 0.95; letter-spacing: 3px;
+    background: linear-gradient(135deg, #fff 0%, #ff6eb4 50%, #fff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1.2rem;
+  }
+  .hero p {
+    font-size: 1.1rem; color: var(--text-muted); line-height: 1.7;
+    max-width: 480px; margin-bottom: 2rem;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-orbs {
+    position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+    width: 480px; height: 480px; pointer-events: none;
+  }
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(2px);
+  }
+  .orb1 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(224,82,138,0.5) 0%, rgba(155,32,87,0.2) 50%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    animation: pulse1 4s ease-in-out infinite;
+  }
+  .orb2 {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,110,180,0.35) 0%, transparent 70%);
+    top: 10%; left: 60%;
+    animation: pulse2 5s ease-in-out infinite;
+  }
+  .orb3 {
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(255,61,139,0.25) 0%, transparent 70%);
+    top: 60%; left: 20%;
+    animation: pulse3 6s ease-in-out infinite;
+  }
+  @keyframes pulse1 { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.08)} }
+  @keyframes pulse2 { 0%,100%{opacity:0.8; transform:translateY(0)} 50%{opacity:1; transform:translateY(-15px)} }
+  @keyframes pulse3 { 0%,100%{opacity:0.6; transform:translateY(0)} 50%{opacity:0.9; transform:translateY(10px)} }
+
+  /* PRODUCTS */
+  .section-header {
+    text-align: center; padding: 3rem 2.5rem 2rem;
+  }
+  .section-header h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    background: linear-gradient(90deg, #fff, #ff6eb4, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 3px;
+  }
+  .section-header p { color: var(--text-muted); margin-top: 0.5rem; font-size: 0.95rem; }
+
+  .products-filters {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    padding: 0 2rem 2rem;
+  }
+  .filter-btn {
+    padding: 7px 20px; border-radius: 30px; font-size: 0.8rem;
+    font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; border: 1px solid rgba(224,82,138,0.3);
+    background: transparent; color: var(--text-muted);
+    transition: all 0.2s; font-family: var(--font-body);
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: linear-gradient(135deg, rgba(224,82,138,0.25), rgba(155,32,87,0.2));
+    border-color: var(--pink); color: #fff;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem; padding: 0 2.5rem 4rem;
+  }
+  .product-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(224,82,138,0.2);
+    border-radius: 18px; overflow: hidden;
+    transition: all 0.3s; cursor: pointer;
+    position: relative;
+  }
+  .product-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(224,82,138,0.5);
+    box-shadow: 0 10px 40px rgba(224,82,138,0.2);
+  }
+  .product-img {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, rgba(224,82,138,0.12), rgba(155,32,87,0.08));
+  }
+  .product-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: linear-gradient(135deg, #e0528a, #9b2057);
+    color: #fff; font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 30px;
+  }
+  .product-info { padding: 1.2rem; }
+  .product-brand { font-size: 0.7rem; color: var(--pink); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .product-name { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+  .product-desc { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-size: 1.25rem; font-weight: 700; color: var(--pink-glow); }
+  .product-price span { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; }
+  .add-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #e0528a, #9b2057);
+    border: none; color: #fff; font-size: 1.2rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .add-btn:hover { transform: scale(1.12); box-shadow: 0 0 15px rgba(224,82,138,0.5); }
+  .stock-out { opacity: 0.5; }
+  .stock-out .add-btn { background: #444; cursor: not-allowed; }
+
+  /* CART SIDEBAR */
+  .cart-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; display: none; backdrop-filter: blur(4px);
+  }
+  .cart-overlay.open { display: block; }
+  .cart-sidebar {
+    position: fixed; right: 0; top: 0; bottom: 0;
+    width: 420px; max-width: 95vw;
+    background: #150009;
+    border-left: 1px solid rgba(224,82,138,0.25);
+    z-index: 201; overflow-y: auto;
+    transform: translateX(100%); transition: transform 0.3s;
+    display: flex; flex-direction: column;
+  }
+  .cart-sidebar.open { transform: translateX(0); }
+  .cart-header {
+    padding: 1.5rem; border-bottom: 1px solid rgba(224,82,138,0.2);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; background: #150009; z-index: 1;
+  }
+  .cart-header h3 { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 2px; }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(224,82,138,0.15); border: 1px solid rgba(224,82,138,0.3);
+    color: #fff; font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cart-items { flex: 1; padding: 1rem 1.5rem; }
+  .cart-item {
+    display: flex; gap: 12px; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .cart-item-icon { font-size: 2rem; width: 50px; text-align: center; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 0.9rem; font-weight: 600; }
+  .cart-item-price { font-size: 0.8rem; color: var(--pink-glow); }
+  .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qty-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(224,82,138,0.2); border: none;
+    color: #fff; cursor: pointer; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-num { font-size: 0.9rem; font-weight: 600; min-width: 20px; text-align: center; }
+  .cart-empty { text-align: center; padding: 3rem; color: var(--text-muted); }
+  .cart-empty .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .cart-footer {
+    padding: 1.5rem; border-top: 1px solid rgba(224,82,138,0.2);
+    background: #150009; position: sticky; bottom: 0;
+  }
+  .cart-total {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem;
+  }
+  .cart-total span { font-size: 0.9rem; color: var(--text-muted); }
+  .cart-total strong { font-size: 1.4rem; color: var(--pink-glow); font-weight: 700; }
+
+  /* CHECKOUT */
+  .checkout-wrap { max-width: 700px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+  .checkout-steps {
+    display: flex; gap: 0; margin-bottom: 2.5rem;
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(224,82,138,0.2);
+  }
+  .step {
+    flex: 1; padding: 12px; text-align: center;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    transition: all 0.3s;
+  }
+  .step.active { background: linear-gradient(135deg, rgba(224,82,138,0.3), rgba(155,32,87,0.2)); color: #fff; }
+  .step.done { background: rgba(46,204,113,0.12); color: var(--green); }
+
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 12px 16px;
+    background: var(--bg-card);
+    border: 1px solid rgba(224,82,138,0.2);
+    border-radius: 12px; color: var(--text);
+    font-family: var(--font-body); font-size: 0.95rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--pink);
+  }
+  .form-select option { background: #1a0010; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .delivery-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+  .delivery-option {
+    border: 2px solid rgba(224,82,138,0.2);
+    border-radius: 14px; padding: 14px;
+    cursor: pointer; transition: all 0.2s;
+    text-align: center;
+  }
+  .delivery-option:hover, .delivery-option.selected {
+    border-color: var(--pink);
+    background: rgba(224,82,138,0.1);
+  }
+  .delivery-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .delivery-name { font-size: 0.85rem; font-weight: 700; }
+  .delivery-fee { font-size: 0.75rem; color: var(--pink-glow); }
+  .delivery-eta { font-size: 0.7rem; color: var(--text-muted); }
+
+  .payment-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .payment-method {
+    border: 2px solid rgba(224,82,138,0.2);
+    border-radius: 12px; padding: 12px;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .payment-method:hover, .payment-method.selected {
+    border-color: var(--pink);
+    background: rgba(224,82,138,0.1);
+  }
+  .pm-icon { font-size: 1.5rem; margin-bottom: 4px; }
+  .pm-name { font-size: 0.75rem; font-weight: 600; }
+  .pm-detail { font-size: 0.65rem; color: var(--text-muted); }
+
+  .order-summary-box {
+    background: var(--bg-card); border: 1px solid rgba(224,82,138,0.2);
+    border-radius: 16px; padding: 1.2rem; margin-top: 1rem;
+  }
+  .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem; }
+  .summary-row.total { border-top: 1px solid rgba(224,82,138,0.2); margin-top: 6px; padding-top: 12px; font-weight: 700; font-size: 1.05rem; }
+  .summary-row.total span:last-child { color: var(--pink-glow); }
+
+  /* RECEIPT */
+  .receipt-wrap {
+    max-width: 480px; margin: 3rem auto;
+    background: var(--bg-card);
+    border: 1px solid rgba(224,82,138,0.3);
+    border-radius: 20px; overflow: hidden;
+    padding-bottom: 1.5rem;
+  }
+  .receipt-header {
+    background: linear-gradient(135deg, #9b2057, #e0528a);
+    padding: 1.8rem; text-align: center;
+  }
+  .receipt-header h2 { font-family: var(--font-display); font-size: 2rem; letter-spacing: 3px; }
+  .receipt-header p { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+  .receipt-status {
+    margin: 1.2rem 1.5rem;
+    background: rgba(46,204,113,0.12);
+    border: 1px solid rgba(46,204,113,0.3);
+    border-radius: 12px; padding: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .receipt-status .status-icon { font-size: 1.4rem; }
+  .receipt-status .status-text strong { display: block; font-size: 0.95rem; color: var(--green); }
+  .receipt-status .status-text span { font-size: 0.75rem; color: var(--text-muted); }
+  .receipt-divider {
+    margin: 0 1.5rem; border: none;
+    border-top: 1px dashed rgba(224,82,138,0.3);
+  }
+  .receipt-section { padding: 1rem 1.5rem 0; }
+  .receipt-section h4 { font-size: 0.7rem; color: var(--pink); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .receipt-item { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.85rem; }
+  .receipt-item span:last-child { color: var(--pink-glow); font-weight: 600; }
+  .receipt-total-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 1rem; font-weight: 700; }
+  .receipt-total-row span:last-child { color: var(--pink-glow); font-size: 1.15rem; }
+  .receipt-meta { font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between; padding: 4px 0; }
+  .receipt-qr {
+    margin: 1rem 1.5rem;
+    background: #fff; border-radius: 12px; padding: 12px;
+    text-align: center;
+    display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center;
+  }
+  .qr-box {
+    width: 70px; height: 70px;
+    background: #000; border-radius: 8px;
+    display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; padding: 6px;
+  }
+  .qr-cell { background: #000; border-radius: 1px; }
+  .qr-cell.w { background: #fff; }
+  .receipt-actions { display: flex; gap: 10px; padding: 0 1.5rem; margin-top: 1rem; }
+
+  /* RIDER DASHBOARD */
+  .rider-wrap { max-width: 900px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+  .rider-login {
+    max-width: 440px; margin: 4rem auto;
+    background: var(--bg-card);
+    border: 1px solid rgba(224,82,138,0.25);
+    border-radius: 20px; padding: 2.5rem;
+  }
+  .rider-login h2 { font-family: var(--font-display); font-size: 2rem; letter-spacing: 2px; margin-bottom: 0.3rem; }
+  .rider-login p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(224,82,138,0.2);
+    border-radius: 14px; padding: 1.2rem;
+    text-align: center;
+  }
+  .stat-val { font-size: 1.8rem; font-weight: 700; color: var(--pink-glow); font-family: var(--font-display); letter-spacing: 1px; }
+  .stat-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
+
+  .deliveries-list { display: flex; flex-direction: column; gap: 1rem; }
+  .delivery-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(224,82,138,0.2);
+    border-radius: 16px; padding: 1.2rem 1.5rem;
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 1rem; align-items: start;
+    transition: all 0.2s;
+  }
+  .delivery-card:hover { border-color: rgba(224,82,138,0.4); }
+  .delivery-card.urgent { border-color: rgba(255,61,139,0.5); background: rgba(255,61,139,0.04); }
+  .del-num {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(224,82,138,0.3), rgba(155,32,87,0.2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; color: var(--pink-glow);
+    flex-shrink: 0;
+  }
+  .del-info h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 2px; }
+  .del-info p { font-size: 0.78rem; color: var(--text-muted); }
+  .del-info .del-items { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+  .del-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .status-pill {
+    padding: 4px 12px; border-radius: 30px; font-size: 0.68rem;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .status-pending { background: rgba(241,196,15,0.15); border: 1px solid rgba(241,196,15,0.4); color: #f1c40f; }
+  .status-picked { background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.35); color: var(--green); }
+  .status-delivered { background: rgba(224,82,138,0.12); border: 1px solid rgba(224,82,138,0.3); color: var(--pink-glow); }
+  .accept-btn {
+    padding: 6px 16px; border-radius: 30px;
+    background: linear-gradient(135deg, #e0528a, #9b2057);
+    border: none; color: #fff; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+    font-family: var(--font-body);
+  }
+  .accept-btn:hover { opacity: 0.85; }
+
+  .rider-service-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.5rem; }
+  .service-badge {
+    padding: 4px 12px; border-radius: 30px; font-size: 0.7rem;
+    font-weight: 700; letter-spacing: 1px;
+  }
+  .badge-maxim { background: rgba(255,165,0,0.15); border: 1px solid rgba(255,165,0,0.4); color: #ffa500; }
+  .badge-moveit { background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.35); color: #2ecc71; }
+  .badge-angkas { background: rgba(255,61,139,0.12); border: 1px solid rgba(255,61,139,0.35); color: #ff3d8b; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed; bottom: 2rem; right: 2rem;
+    z-index: 300; display: flex; flex-direction: column; gap: 10px;
+  }
+  .toast {
+    background: var(--bg-card2);
+    border: 1px solid rgba(224,82,138,0.35);
+    border-radius: 12px; padding: 12px 16px;
+    font-size: 0.85rem; max-width: 280px;
+    animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.5s forwards;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .toast.success { border-color: rgba(46,204,113,0.4); }
+  @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+  @keyframes fadeOut { to{opacity:0;transform:translateX(20px)} }
+
+  /* ABOUT */
+  .about-wrap { max-width: 800px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+  .about-hero {
+    background: linear-gradient(135deg, rgba(224,82,138,0.15), rgba(155,32,87,0.08));
+    border: 1px solid rgba(224,82,138,0.2);
+    border-radius: 20px; padding: 2.5rem; margin-bottom: 2rem;
+    text-align: center;
+  }
+  .about-hero h2 { font-family: var(--font-display); font-size: 2.5rem; letter-spacing: 3px; margin-bottom: 0.8rem; }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .about-card {
+    background: var(--bg-card); border: 1px solid rgba(224,82,138,0.2);
+    border-radius: 16px; padding: 1.5rem;
+  }
+  .about-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--pink-glow); }
+  .about-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* FOOTER */
+  footer {
+    background: rgba(0,0,0,0.5);
+    border-top: 1px solid rgba(224,82,138,0.15);
+    padding: 2rem 2.5rem; text-align: center;
+    font-size: 0.8rem; color: var(--text-muted);
+  }
+  footer .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.8rem; letter-spacing: 3px;
+    background: linear-gradient(90deg, #ff6eb4, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .hero { padding: 2rem 1.2rem; }
+    .hero-orbs { display: none; }
+    .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); padding: 0 1rem 3rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .payment-methods { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .delivery-options { grid-template-columns: 1fr; }
+    .checkout-wrap, .rider-wrap, .about-wrap { padding: 1.2rem 1rem 3rem; }
+    .about-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="smoke-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-img">
+      <svg viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="18" stroke="#ff6eb4" stroke-width="1.5"/>
+        <path d="M10 24 Q15 10 20 18 Q25 26 30 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M12 28 Q17 16 22 22 Q27 28 32 16" stroke="#ff6eb4" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">SMOKYADI</div>
+      <div class="logo-tagline">Online Vape Shop</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="active" onclick="showSection('home')">Home</a>
+    <a href="#" onclick="showSection('shop')">Shop</a>
+    <a href="#" onclick="showSection('rider')">Riders</a>
+    <a href="#" onclick="showSection('about')">About</a>
+  </div>
+  <div class="nav-actions">
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="btn btn-primary" onclick="showSection('shop')">Order Now</button>
+  </div>
+</nav>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total Amount</span>
+      <strong id="cartTotal">₱0.00</strong>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:14px" onclick="goCheckout()">Proceed to Checkout</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== SECTIONS ===== -->
+
+<!-- HOME -->
+<section class="active" id="sec-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">✦ Cebu's #1 Online Vape Store</div>
+      <h1>PUFFIN<br>SMOOTH,<br>LIVIN'<br>LOUD.</h1>
+      <p>Premium vapes delivered fast to your doorstep. Shop pods, devices & liquids with same-day delivery via Maxim, MoveIt & Angkas.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="showSection('shop')">Shop Now</button>
+        <button class="btn btn-outline" onclick="showSection('rider')">Rider Portal</button>
+      </div>
+    </div>
+    <div class="hero-orbs">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-logo">SMOKYADI</div>
+    <p>Barangay Hipodromo, Cebu City, Philippines &nbsp;|&nbsp; +63 962 760 1658 &nbsp;|&nbsp; adrianbadon25@gmail.com</p>
+    <p style="margin-top:6px">© 2025 Smokyadi Online Vape Shop. All rights reserved.</p>
+  </footer>
+</section>
+
+<!-- SHOP -->
+<section id="sec-shop">
+  <div class="section-header">
+    <h2>OUR PRODUCTS</h2>
+    <p>Premium vapes & accessories — all delivered to your door</p>
+  </div>
+  <div class="products-filters">
+    <button class="filter-btn active" onclick="filterProducts('all',this)">All</button>
+    <button class="filter-btn" onclick="filterProducts('pods',this)">Pods</button>
+    <button class="filter-btn" onclick="filterProducts('devices',this)">Devices</button>
+    <button class="filter-btn" onclick="filterProducts('liquids',this)">E-Liquids</button>
+    <button class="filter-btn" onclick="filterProducts('accessories',this)">Accessories</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- CHECKOUT -->
+<section id="sec-checkout">
+  <div class="checkout-wrap">
+    <div class="checkout-steps">
+      <div class="step active" id="step1">1. Details</div>
+      <div class="step" id="step2">2. Delivery</div>
+      <div class="step" id="step3">3. Payment</div>
+      <div class="step" id="step4">4. Confirm</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="checkoutStep1">
+      <h3 style="font-family:var(--font-display);font-size:1.8rem;letter-spacing:2px;margin-bottom:1.2rem">CUSTOMER DETAILS</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" id="fname" placeholder="Juan" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" id="lname" placeholder="Dela Cruz" type="text">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" id="phone" placeholder="+63 9XX XXX XXXX" type="tel">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Address</label>
+        <input class="form-input" id="address" placeholder="House No., Street, Barangay, City" type="text">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Landmark (optional)</label>
+        <input class="form-input" id="landmark" placeholder="Near SM, beside..." type="text">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Special Notes</label>
+        <textarea class="form-textarea" id="notes" placeholder="e.g. Please call when arriving, leave at door, etc."></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:14px;margin-top:1rem" onclick="goStep(2)">Continue →</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="checkoutStep2" style="display:none">
+      <h3 style="font-family:var(--font-display);font-size:1.8rem;letter-spacing:2px;margin-bottom:1.2rem">DELIVERY SERVICE</h3>
+      <div class="delivery-options">
+        <div class="delivery-option selected" id="del-maxim" onclick="selectDelivery('Maxim',49,'del-maxim')">
+          <div class="delivery-icon">🛵</div>
+          <div class="delivery-name">MAXIM</div>
+          <div class="delivery-fee">₱49 flat rate</div>
+          <div class="delivery-eta">ETA: 30–45 mins</div>
+        </div>
+        <div class="delivery-option" id="del-moveit" onclick="selectDelivery('MoveIt',55,'del-moveit')">
+          <div class="delivery-icon">🚗</div>
+          <div class="delivery-name">MOVEIT</div>
+          <div class="delivery-fee">₱55 flat rate</div>
+          <div class="delivery-eta">ETA: 25–40 mins</div>
+        </div>
+        <div class="delivery-option" id="del-angkas" onclick="selectDelivery('Angkas',45,'del-angkas')">
+          <div class="delivery-icon">🏍️</div>
+          <div class="delivery-name">ANGKAS</div>
+          <div class="delivery-fee">₱45 flat rate</div>
+          <div class="delivery-eta">ETA: 20–35 mins</div>
+        </div>
+        <div class="delivery-option" id="del-pickup" onclick="selectDelivery('Store Pickup',0,'del-pickup')">
+          <div class="delivery-icon">🏪</div>
+          <div class="delivery-name">STORE PICKUP</div>
+          <div class="delivery-fee">FREE</div>
+          <div class="delivery-eta">Ready in 15 mins</div>
+        </div>
+      </div>
+      <div style="margin-top:2rem;display:flex;gap:12px">
+        <button class="btn btn-outline" style="flex:1;padding:14px" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary" style="flex:2;padding:14px" onclick="goStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="checkoutStep3" style="display:none">
+      <h3 style="font-family:var(--font-display);font-size:1.8rem;letter-spacing:2px;margin-bottom:1.2rem">PAYMENT METHOD</h3>
+      <div class="payment-methods">
+        <div class="payment-method selected" id="pm-gcash" onclick="selectPayment('GCash','pm-gcash')">
+          <div class="pm-icon">💙</div>
+          <div class="pm-name">GCash</div>
+          <div class="pm-detail">Send via GCash</div>
+        </div>
+        <div class="payment-method" id="pm-maya" onclick="selectPayment('Maya','pm-maya')">
+          <div class="pm-icon">🟢</div>
+          <div class="pm-name">Maya</div>
+          <div class="pm-detail">PayMaya / Maya</div>
+        </div>
+        <div class="payment-method" id="pm-bpi" onclick="selectPayment('BPI Online','pm-bpi')">
+          <div class="pm-icon">🏦</div>
+          <div class="pm-name">BPI Online</div>
+          <div class="pm-detail">Bank transfer</div>
+        </div>
+        <div class="payment-method" id="pm-bdo" onclick="selectPayment('BDO Online','pm-bdo')">
+          <div class="pm-icon">💳</div>
+          <div class="pm-name">BDO Online</div>
+          <div class="pm-detail">Bank transfer</div>
+        </div>
+        <div class="payment-method" id="pm-seabank" onclick="selectPayment('SeaBank','pm-seabank')">
+          <div class="pm-icon">🌊</div>
+          <div class="pm-name">SeaBank</div>
+          <div class="pm-detail">Online banking</div>
+        </div>
+        <div class="payment-method" id="pm-cod" onclick="selectPayment('Cash on Delivery','pm-cod')">
+          <div class="pm-icon">💵</div>
+          <div class="pm-name">Cash on Delivery</div>
+          <div class="pm-detail">Pay on arrival</div>
+        </div>
+      </div>
+
+      <div id="paymentInfo" style="margin-top:1.5rem;background:rgba(224,82,138,0.08);border:1px solid rgba(224,82,138,0.2);border-radius:14px;padding:1.2rem">
+        <p style="font-size:0.8rem;color:var(--text-muted)">GCash Account Details:</p>
+        <p style="font-size:1rem;font-weight:700;margin-top:4px">+63 962 760 1658</p>
+        <p style="font-size:0.85rem;color:var(--pink-glow);margin-top:2px">Account Name: SMOKYADI</p>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px">⚠️ Please send exact amount and screenshot your receipt. Orders are processed after payment confirmation.</p>
+      </div>
+
+      <div style="margin-top:2rem;display:flex;gap:12px">
+        <button class="btn btn-outline" style="flex:1;padding:14px" onclick="goStep(2)">← Back</button>
+        <button class="btn btn-primary" style="flex:2;padding:14px" onclick="goStep(4)">Review Order →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="checkoutStep4" style="display:none">
+      <h3 style="font-family:var(--font-display);font-size:1.8rem;letter-spacing:2px;margin-bottom:1.2rem">ORDER REVIEW</h3>
+      <div class="order-summary-box">
+        <div id="reviewItems"></div>
+        <hr class="receipt-divider" style="margin:10px 0">
+        <div id="reviewTotals"></div>
+      </div>
+      <div id="reviewInfo" style="margin-top:1rem;background:var(--bg-card);border:1px solid rgba(224,82,138,0.2);border-radius:14px;padding:1.2rem"></div>
+      <div style="margin-top:2rem;display:flex;gap:12px">
+        <button class="btn btn-outline" style="flex:1;padding:14px" onclick="goStep(3)">← Back</button>
+        <button class="btn btn-primary" style="flex:2;padding:14px" onclick="placeOrder()">✓ Place Order</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECEIPT -->
+<section id="sec-receipt">
+  <div style="padding:2rem 1rem">
+    <div class="receipt-wrap" id="receiptContent"></div>
+    <div style="text-align:center;margin-top:1.5rem;display:flex;gap:12px;justify-content:center">
+      <button class="btn btn-outline" onclick="showSection('shop')">Continue Shopping</button>
+      <button class="btn btn-primary" onclick="printReceipt()">🖨️ Print Receipt</button>
+    </div>
+  </div>
+</section>
+
+<!-- RIDER -->
+<section id="sec-rider">
+  <div class="rider-wrap">
+    <div id="riderLoginPanel">
+      <div class="rider-login">
+        <div style="font-size:2.5rem;margin-bottom:0.8rem">🏍️</div>
+        <h2>RIDER PORTAL</h2>
+        <p>Delivery dashboard for Maxim, MoveIt & Angkas riders</p>
+        <div class="form-group">
+          <label class="form-label">Rider ID / Phone</label>
+          <input class="form-input" id="riderId" placeholder="+63 9XX XXX XXXX" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Delivery Service</label>
+          <select class="form-select" id="riderService">
+            <option value="">Select service...</option>
+            <option value="Maxim">Maxim</option>
+            <option value="MoveIt">MoveIt</option>
+            <option value="Angkas">Angkas</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:14px;margin-top:0.5rem" onclick="riderLogin()">Enter Dashboard</button>
+      </div>
+    </div>
+
+    <div id="riderDashboard" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px">
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:2rem;letter-spacing:2px">DELIVERY DASHBOARD</h2>
+          <div class="rider-service-badges">
+            <span class="service-badge badge-maxim" id="riderServiceBadge">MAXIM RIDER</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-outline" style="font-size:0.8rem" onclick="refreshDeliveries()">🔄 Refresh</button>
+          <button class="btn btn-outline" style="font-size:0.8rem" onclick="riderLogout()">Logout</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statPending">3</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statActive">1</div>
+          <div class="stat-label">Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statToday">8</div>
+          <div class="stat-label">Delivered Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statEarnings">₱392</div>
+          <div class="stat-label">Today's Earnings</div>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;margin-bottom:1rem;color:var(--pink-glow)">ACTIVE DELIVERIES</h3>
+      <div class="deliveries-list" id="deliveriesList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="sec-about">
+  <div class="about-wrap">
+    <div class="about-hero">
+      <div style="font-size:3rem;margin-bottom:0.5rem">🌸</div>
+      <h2>ABOUT SMOKYADI</h2>
+      <p style="color:var(--text-muted);max-width:500px;margin:0.8rem auto;font-size:0.95rem;line-height:1.7">Cebu's trusted online vape shop. We bring premium vaping products straight to your door — fast, safe, and always fresh.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>📍 Location</h3>
+        <p>Barangay Hipodromo, Cebu City, Philippines</p>
+      </div>
+      <div class="about-card">
+        <h3>📞 Contact</h3>
+        <p>+63 962 760 1658<br>adrianbadon25@gmail.com</p>
+      </div>
+      <div class="about-card">
+        <h3>⏰ Hours</h3>
+        <p>Always Open — 24/7<br>Orders processed during business hours.</p>
+      </div>
+      <div class="about-card">
+        <h3>🚚 Delivery</h3>
+        <p>Same-day delivery via Maxim, MoveIt & Angkas. Cebu City coverage.</p>
+      </div>
+      <div class="about-card">
+        <h3>💳 Payment</h3>
+        <p>GCash, Maya, BPI, BDO, SeaBank, Cash on Delivery — we accept it all.</p>
+      </div>
+      <div class="about-card">
+        <h3>✅ Authentic</h3>
+        <p>100% authentic products. No fakes, no compromises. Your safety is our priority.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ===== PRODUCTS DATA =====
+const products = [
+  { id:1, name:"Vibe Ultimate Pod", brand:"Vibe", category:"pods", price:499, emoji:"💨", desc:"Smooth hits, rich flavor. Available in multiple variants.", inStock:true, badge:"HOT" },
+  { id:2, name:"Relx Infinity Pod", brand:"Relx", category:"pods", price:450, emoji:"🌸", desc:"Leak-resistant pods with dual-charging support.", inStock:true, badge:"POPULAR" },
+  { id:3, name:"Salt Switch Pod", brand:"Salt", category:"pods", price:380, emoji:"⚡", desc:"High-nic salt pods for satisfying throat hit.", inStock:true, badge:null },
+  { id:4, name:"Vaporesso XROS Mini", brand:"Vaporesso", category:"devices", price:1299, emoji:"🔮", desc:"Compact MTL device with adjustable airflow.", inStock:true, badge:"NEW" },
+  { id:5, name:"Smok Novo 4", brand:"Smok", category:"devices", price:1450, emoji:"🌀", desc:"Pods with visible liquid window & LED light.", inStock:true, badge:null },
+  { id:6, name:"Caliburn G3", brand:"Uwell", category:"devices", price:1599, emoji:"✨", desc:"Upgraded G2 with new mesh pod system.", inStock:false, badge:"SOLD OUT" },
+  { id:7, name:"Naked 100 Lava Flow", brand:"Naked100", category:"liquids", price:499, emoji:"🍓", desc:"Strawberry coconut pineapple blend. 60ml.", inStock:true, badge:null },
+  { id:8, name:"Dr. Salt Mango Ice", brand:"Dr.Salt", category:"liquids", price:299, emoji:"🥭", desc:"Classic mango with cooling menthol. 30ml.", inStock:true, badge:"BEST SELLER" },
+  { id:9, name:"I Love Salts Vanilla", brand:"ILS", category:"liquids", price:349, emoji:"🍦", desc:"Creamy vanilla custard salt nic. 30ml.", inStock:true, badge:null },
+  { id:10, name:"Coil Set (5pcs)", brand:"Generic", category:"accessories", price:199, emoji:"🔩", desc:"Replacement coils. Universal 0.8Ω mesh.", inStock:true, badge:null },
+  { id:11, name:"USB-C Vape Cable", brand:"Generic", category:"accessories", price:99, emoji:"🔌", desc:"Fast charging cable. 1 meter braided.", inStock:true, badge:null },
+  { id:12, name:"Carrying Case", brand:"Smokyadi", category:"accessories", price:249, emoji:"🎒", desc:"Waterproof vape organizer bag.", inStock:true, badge:"NEW" },
+];
+
+// ===== STATE =====
+let cart = [];
+let selectedDelivery = { name:'Maxim', fee:49 };
+let selectedPayment = 'GCash';
+let currentStep = 1;
+let orders = [
+  { id:'SMK-20250407-001', customer:'Maria Santos', address:'Brgy. Lahug, Cebu City', phone:'+63 912 345 6789', items:'Vibe Ultimate Pod x2, Dr. Salt Mango Ice x1', total:1297, service:'Maxim', status:'pending', time:'7:05 PM', urgent:true },
+  { id:'SMK-20250407-002', customer:'Rodel Fernandez', address:'IT Park, Cebu City', phone:'+63 923 456 7890', items:'Vaporesso XROS Mini x1', total:1299, service:'MoveIt', status:'picked', time:'6:50 PM', urgent:false },
+  { id:'SMK-20250407-003', customer:'Liza Torres', address:'Banawa, Cebu City', phone:'+63 934 567 8901', items:'Relx Infinity Pod x3', total:1350, service:'Angkas', status:'pending', time:'7:10 PM', urgent:false },
+];
+
+// ===== RENDER PRODUCTS =====
+function renderProducts(filter='all') {
+  const grid = document.getElementById('productsGrid');
+  const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card ${!p.inStock?'stock-out':''}">
+      <div class="product-img">
+        <span style="font-size:5rem">${p.emoji}</span>
+        ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+      </div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">₱${p.price.toLocaleString()}</div>
+          <button class="add-btn" onclick="addToCart(${p.id})" ${!p.inStock?'disabled':''}>
+            ${p.inStock?'+':'✕'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(cat);
+}
+
+// ===== CART =====
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  if (!product || !product.inStock) return;
+  const existing = cart.find(i => i.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ ...product, qty: 1 });
+  }
+  updateCart();
+  showToast(`${product.emoji} ${product.name} added to cart!`, 'success');
+}
+
+function updateCart() {
+  const badge = document.getElementById('cartBadge');
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  badge.textContent = count;
+  document.getElementById('cartTotal').textContent = `₱${total.toLocaleString('en-PH', {minimumFractionDigits:2})}`;
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const el = document.getElementById('cartItems');
+  if (cart.length === 0) {
+    el.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty</p></div>`;
+    return;
+  }
+  el.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-icon">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₱${(item.price * item.qty).toLocaleString()}</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+  updateCart();
+}
+
+function toggleCart() {
+  const overlay = document.getElementById('cartOverlay');
+  const sidebar = document.getElementById('cartSidebar');
+  overlay.classList.toggle('open');
+  sidebar.classList.toggle('open');
+}
+
+function goCheckout() {
+  if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+  toggleCart();
+  showSection('checkout');
+  goStep(1);
+}
+
+// ===== CHECKOUT =====
+function goStep(n) {
+  currentStep = n;
+  for (let i = 1; i <= 4; i++) {
+    const step = document.getElementById(`step${i}`);
+    const panel = document.getElementById(`checkoutStep${i}`);
+    step.className = 'step';
+    if (i < n) step.classList.add('done');
+    if (i === n) step.classList.add('active');
+    if (panel) panel.style.display = i === n ? 'block' : 'none';
+  }
+  if (n === 4) buildReview();
+}
+
+function selectDelivery(name, fee, elId) {
+  selectedDelivery = { name, fee };
+  document.querySelectorAll('.delivery-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById(elId).classList.add('selected');
+}
+
+function selectPayment(method, elId) {
+  selectedPayment = method;
+  document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+  document.getElementById(elId).classList.add('selected');
+  const info = document.getElementById('paymentInfo');
+  const details = {
+    'GCash': { title:'GCash Account Details:', num:'+63 962 760 1658', name:'Account Name: SMOKYADI', note:'Send exact amount & screenshot your receipt.' },
+    'Maya': { title:'Maya Account Details:', num:'+63 962 760 1658', name:'Account Name: SMOKYADI', note:'Send exact amount & screenshot your receipt.' },
+    'BPI Online': { title:'BPI Transfer Details:', num:'Acc: 1234-5678-90', name:'Acc Name: SMOKYADI SHOP', note:'Use InstaPay/PESONet. Reference: Order ID.' },
+    'BDO Online': { title:'BDO Transfer Details:', num:'Acc: 0987-6543-21', name:'Acc Name: SMOKYADI SHOP', note:'Use InstaPay/PESONet. Reference: Order ID.' },
+    'SeaBank': { title:'SeaBank Account Details:', num:'Acc: 0001-2345-6789', name:'Acc Name: SMOKYADI SHOP', note:'Transfer via SeaBank or InstaPay.' },
+    'Cash on Delivery': { title:'Cash on Delivery', num:'Pay your rider upon arrival.', name:'Exact change is appreciated.', note:'Rider will collect payment on delivery.' },
+  };
+  const d = details[method];
+  info.innerHTML = `
+    <p style="font-size:0.8rem;color:var(--text-muted)">${d.title}</p>
+    <p style="font-size:1rem;font-weight:700;margin-top:4px">${d.num}</p>
+    <p style="font-size:0.85rem;color:var(--pink-glow);margin-top:2px">${d.name}</p>
+    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px">⚠️ ${d.note}</p>
+  `;
+}
+
+function buildReview() {
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = subtotal + selectedDelivery.fee;
+  document.getElementById('reviewItems').innerHTML = cart.map(i =>
+    `<div class="summary-row"><span>${i.name} x${i.qty}</span><span>₱${(i.price*i.qty).toLocaleString()}</span></div>`
+  ).join('');
+  document.getElementById('reviewTotals').innerHTML = `
+    <div class="summary-row"><span>Subtotal</span><span>₱${subtotal.toLocaleString()}</span></div>
+    <div class="summary-row"><span>Delivery (${selectedDelivery.name})</span><span>₱${selectedDelivery.fee}</span></div>
+    <div class="summary-row total"><span>TOTAL</span><span>₱${total.toLocaleString()}</span></div>
+  `;
+  document.getElementById('reviewInfo').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;font-size:0.85rem">
+      <div><span style="color:var(--text-muted);font-size:0.75rem">CUSTOMER</span><div style="margin-top:2px;font-weight:600">${document.getElementById('fname').value||'—'} ${document.getElementById('lname').value||''}</div></div>
+      <div><span style="color:var(--text-muted);font-size:0.75rem">PHONE</span><div style="margin-top:2px;font-weight:600">${document.getElementById('phone').value||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:0.75rem">ADDRESS</span><div style="margin-top:2px;font-weight:600">${document.getElementById('address').value||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:0.75rem">PAYMENT</span><div style="margin-top:2px;font-weight:600">${selectedPayment}</div></div>
+    </div>
+  `;
+}
+
+function placeOrder() {
+  const orderId = 'SMK-' + Date.now().toString().slice(-8);
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = subtotal + selectedDelivery.fee;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-PH', {hour:'2-digit',minute:'2-digit'});
+  const dateStr = now.toLocaleDateString('en-PH', {month:'long',day:'numeric',year:'numeric'});
+
+  // Add to orders for rider dashboard
+  orders.unshift({
+    id: orderId,
+    customer: `${document.getElementById('fname').value} ${document.getElementById('lname').value}`.trim() || 'Customer',
+    address: document.getElementById('address').value || 'Cebu City',
+    phone: document.getElementById('phone').value || '+63 9XX XXX XXXX',
+    items: cart.map(i => `${i.name} x${i.qty}`).join(', '),
+    total, service: selectedDelivery.name, status:'pending', time: timeStr, urgent:false
+  });
+
+  // Build receipt
+  document.getElementById('receiptContent').innerHTML = `
+    <div class="receipt-header">
+      <h2>SMOKYADI</h2>
+      <p>Online Vape Shop · Cebu City</p>
+    </div>
+    <div class="receipt-status">
+      <div class="status-icon">✅</div>
+      <div class="status-text">
+        <strong>Order Placed Successfully!</strong>
+        <span>Order ID: ${orderId}</span>
+      </div>
+    </div>
+    <hr class="receipt-divider">
+    <div class="receipt-section">
+      <h4>Order Details</h4>
+      ${cart.map(i=>`<div class="receipt-item"><span>${i.name} × ${i.qty}</span><span>₱${(i.price*i.qty).toLocaleString()}</span></div>`).join('')}
+    </div>
+    <div class="receipt-section">
+      <div class="receipt-item"><span>Subtotal</span><span>₱${subtotal.toLocaleString()}</span></div>
+      <div class="receipt-item"><span>Delivery (${selectedDelivery.name})</span><span>₱${selectedDelivery.fee}</span></div>
+      <div class="receipt-total-row"><span>TOTAL</span><span>₱${total.toLocaleString()}</span></div>
+    </div>
+    <hr class="receipt-divider">
+    <div class="receipt-section">
+      <h4>Customer Info</h4>
+      <div class="receipt-meta"><span>Name</span><span>${document.getElementById('fname').value} ${document.getElementById('lname').value}</span></div>
+      <div class="receipt-meta"><span>Phone</span><span>${document.getElementById('phone').value}</span></div>
+      <div class="receipt-meta"><span>Address</span><span>${document.getElementById('address').value}</span></div>
+      ${document.getElementById('landmark').value?`<div class="receipt-meta"><span>Landmark</span><span>${document.getElementById('landmark').value}</span></div>`:''}
+      <div class="receipt-meta"><span>Payment</span><span>${selectedPayment}</span></div>
+      <div class="receipt-meta"><span>Delivery via</span><span>${selectedDelivery.name}</span></div>
+      <div class="receipt-meta"><span>Date & Time</span><span>${dateStr} · ${timeStr}</span></div>
+    </div>
+    <div class="receipt-qr">
+      <div class="qr-box">
+        ${generateMiniQR()}
+      </div>
+      <div>
+        <p style="font-size:0.75rem;color:#555;font-weight:600">ORDER QR CODE</p>
+        <p style="font-size:0.85rem;color:#222;margin-top:2px;font-weight:700">${orderId}</p>
+        <p style="font-size:0.7rem;color:#888;margin-top:2px">Show to rider for verification</p>
+      </div>
+    </div>
+  `;
+
+  // Clear cart
+  cart = [];
+  updateCart();
+  showSection('receipt');
+  showToast('🎉 Order placed successfully!', 'success');
+}
+
+function generateMiniQR() {
+  const pattern = [1,0,1,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,1,0,0,1,0,1,1,0,1];
+  return pattern.map(v => `<div class="qr-cell ${v?'':'w'}"></div>`).join('');
+}
+
+function printReceipt() {
+  window.print();
+}
+
+// ===== RIDER =====
+function riderLogin() {
+  const id = document.getElementById('riderId').value;
+  const service = document.getElementById('riderService').value;
+  if (!id || !service) { showToast('Please enter your ID and select service'); return; }
+  document.getElementById('riderLoginPanel').style.display = 'none';
+  document.getElementById('riderDashboard').style.display = 'block';
+  const badge = document.getElementById('riderServiceBadge');
+  badge.textContent = `${service.toUpperCase()} RIDER`;
+  badge.className = `service-badge badge-${service.toLowerCase().replace('moveit','moveit').replace('maxim','maxim').replace('angkas','angkas')}`;
+  renderDeliveries();
+}
+
+function riderLogout() {
+  document.getElementById('riderLoginPanel').style.display = 'block';
+  document.getElementById('riderDashboard').style.display = 'none';
+}
+
+function refreshDeliveries() {
+  showToast('🔄 Deliveries refreshed!');
+  renderDeliveries();
+}
+
+function renderDeliveries() {
+  const list = document.getElementById('deliveriesList');
+  list.innerHTML = orders.map((o,i) => `
+    <div class="delivery-card ${o.urgent?'urgent':''}">
+      <div class="del-num">#${i+1}</div>
+      <div class="del-info">
+        <h4>${o.customer}</h4>
+        <p>📍 ${o.address} · 📞 ${o.phone}</p>
+        <div class="del-items">🛍️ ${o.items}</div>
+        <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:0.75rem;color:var(--pink-glow);font-weight:700">₱${o.total.toLocaleString()}</span>
+          <span style="font-size:0.7rem;color:var(--text-muted)">via ${o.service} · ${o.time}</span>
+          ${o.urgent?'<span style="font-size:0.65rem;background:rgba(255,61,139,0.2);border:1px solid rgba(255,61,139,0.4);color:#ff3d8b;padding:2px 8px;border-radius:30px;font-weight:700">URGENT</span>':''}
+        </div>
+      </div>
+      <div class="del-actions">
+        <span class="status-pill status-${o.status}">${o.status === 'pending'?'Pending':o.status==='picked'?'Picked Up':'Delivered'}</span>
+        ${o.status==='pending'?`<button class="accept-btn" onclick="acceptDelivery(${i})">Accept</button>`:''}
+        ${o.status==='picked'?`<button class="accept-btn" onclick="markDelivered(${i})">Mark Delivered</button>`:''}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('statPending').textContent = orders.filter(o=>o.status==='pending').length;
+  document.getElementById('statActive').textContent = orders.filter(o=>o.status==='picked').length;
+}
+
+function acceptDelivery(i) {
+  orders[i].status = 'picked';
+  renderDeliveries();
+  showToast('✅ Delivery accepted! Head to Smokyadi to pick up.', 'success');
+}
+
+function markDelivered(i) {
+  orders[i].status = 'delivered';
+  const today = parseInt(document.getElementById('statToday').textContent);
+  document.getElementById('statToday').textContent = today + 1;
+  renderDeliveries();
+  showToast('🎉 Delivery marked as complete!', 'success');
+}
+
+// ===== NAVIGATION =====
+function showSection(name) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`sec-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  window.scrollTo(0,0);
+  if (name === 'shop') renderProducts();
+}
+
+// ===== TOAST =====
+function showToast(msg, type='') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ===== INIT =====
+renderProducts();
+</script>
+</body>
+</html>
