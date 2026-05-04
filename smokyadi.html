@@ -938,32 +938,21 @@
 </section>
 
 <script>
-// ===== PRODUCTS DATA =====
-const products = [
-  { id:1, name:"Vibe Ultimate Pod", brand:"Vibe", category:"pods", price:499, emoji:"💨", desc:"Smooth hits, rich flavor. Available in multiple variants.", inStock:true, badge:"HOT" },
-  { id:2, name:"Relx Infinity Pod", brand:"Relx", category:"pods", price:450, emoji:"🌸", desc:"Leak-resistant pods with dual-charging support.", inStock:true, badge:"POPULAR" },
-  { id:3, name:"Salt Switch Pod", brand:"Salt", category:"pods", price:380, emoji:"⚡", desc:"High-nic salt pods for satisfying throat hit.", inStock:true, badge:null },
-  { id:4, name:"Vaporesso XROS Mini", brand:"Vaporesso", category:"devices", price:1299, emoji:"🔮", desc:"Compact MTL device with adjustable airflow.", inStock:true, badge:"NEW" },
-  { id:5, name:"Smok Novo 4", brand:"Smok", category:"devices", price:1450, emoji:"🌀", desc:"Pods with visible liquid window & LED light.", inStock:true, badge:null },
-  { id:6, name:"Caliburn G3", brand:"Uwell", category:"devices", price:1599, emoji:"✨", desc:"Upgraded G2 with new mesh pod system.", inStock:false, badge:"SOLD OUT" },
-  { id:7, name:"Naked 100 Lava Flow", brand:"Naked100", category:"liquids", price:499, emoji:"🍓", desc:"Strawberry coconut pineapple blend. 60ml.", inStock:true, badge:null },
-  { id:8, name:"Dr. Salt Mango Ice", brand:"Dr.Salt", category:"liquids", price:299, emoji:"🥭", desc:"Classic mango with cooling menthol. 30ml.", inStock:true, badge:"BEST SELLER" },
-  { id:9, name:"I Love Salts Vanilla", brand:"ILS", category:"liquids", price:349, emoji:"🍦", desc:"Creamy vanilla custard salt nic. 30ml.", inStock:true, badge:null },
-  { id:10, name:"Coil Set (5pcs)", brand:"Generic", category:"accessories", price:199, emoji:"🔩", desc:"Replacement coils. Universal 0.8Ω mesh.", inStock:true, badge:null },
-  { id:11, name:"USB-C Vape Cable", brand:"Generic", category:"accessories", price:99, emoji:"🔌", desc:"Fast charging cable. 1 meter braided.", inStock:true, badge:null },
-  { id:12, name:"Carrying Case", brand:"Smokyadi", category:"accessories", price:249, emoji:"🎒", desc:"Waterproof vape organizer bag.", inStock:true, badge:"NEW" },
-];
-
-// ===== STATE =====
+const API_URL = 'http://localhost:4000';
+let products = [];
 let cart = [];
 let selectedDelivery = { name:'Maxim', fee:49 };
 let selectedPayment = 'GCash';
 let currentStep = 1;
-let orders = [
-  { id:'SMK-20250407-001', customer:'Maria Santos', address:'Brgy. Lahug, Cebu City', phone:'+63 912 345 6789', items:'Vibe Ultimate Pod x2, Dr. Salt Mango Ice x1', total:1297, service:'Maxim', status:'pending', time:'7:05 PM', urgent:true },
-  { id:'SMK-20250407-002', customer:'Rodel Fernandez', address:'IT Park, Cebu City', phone:'+63 923 456 7890', items:'Vaporesso XROS Mini x1', total:1299, service:'MoveIt', status:'picked', time:'6:50 PM', urgent:false },
-  { id:'SMK-20250407-003', customer:'Liza Torres', address:'Banawa, Cebu City', phone:'+63 934 567 8901', items:'Relx Infinity Pod x3', total:1350, service:'Angkas', status:'pending', time:'7:10 PM', urgent:false },
-];
+let orders = [];
+
+async function loadProducts() {
+  try {
+    const res = await fetch(API_URL + '/products');
+    products = await res.json();
+    renderProducts();
+  } catch (err) { console.error('Error fetching products:', err); }
+}
 
 // ===== RENDER PRODUCTS =====
 function renderProducts(filter='all') {
@@ -1134,67 +1123,75 @@ function placeOrder() {
   const timeStr = now.toLocaleTimeString('en-PH', {hour:'2-digit',minute:'2-digit'});
   const dateStr = now.toLocaleDateString('en-PH', {month:'long',day:'numeric',year:'numeric'});
 
-  // Add to orders for rider dashboard
-  orders.unshift({
-    id: orderId,
-    customer: `${document.getElementById('fname').value} ${document.getElementById('lname').value}`.trim() || 'Customer',
-    address: document.getElementById('address').value || 'Cebu City',
-    phone: document.getElementById('phone').value || '+63 9XX XXX XXXX',
-    items: cart.map(i => `${i.name} x${i.qty}`).join(', '),
-    total, service: selectedDelivery.name, status:'pending', time: timeStr, urgent:false
+  // Add to orders for rider dashboard via API
+  const orderData = {
+    order: {
+      customer: `${document.getElementById('fname').value} ${document.getElementById('lname').value}`.trim() || 'Customer',
+      address: document.getElementById('address').value || 'Cebu City',
+      phone: document.getElementById('phone').value || '+63 9XX XXX XXXX',
+      total, service: selectedDelivery.name, status:'pending', time: timeStr, urgent:false
+    },
+    items: cart.map(i => ({ productId: i.id, quantity: i.qty, price: i.price }))
+  };
+
+  fetch(API_URL + '/orders', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(orderData)
+  }).then(res => res.json()).then(newOrder => {
+    const finalOrderId = newOrder.id;
+
+    // Build receipt
+    document.getElementById('receiptContent').innerHTML = `
+      <div class="receipt-header">
+        <h2>SMOKYADI</h2>
+        <p>Online Vape Shop · Cebu City</p>
+      </div>
+      <div class="receipt-status">
+        <div class="status-icon">✅</div>
+        <div class="status-text">
+          <strong>Order Placed Successfully!</strong>
+          <span>Order ID: ${finalOrderId}</span>
+        </div>
+      </div>
+      <hr class="receipt-divider">
+      <div class="receipt-section">
+        <h4>Order Details</h4>
+        ${cart.map(i=>`<div class="receipt-item"><span>${i.name} × ${i.qty}</span><span>₱${(i.price*i.qty).toLocaleString()}</span></div>`).join('')}
+      </div>
+      <div class="receipt-section">
+        <div class="receipt-item"><span>Subtotal</span><span>₱${subtotal.toLocaleString()}</span></div>
+        <div class="receipt-item"><span>Delivery (${selectedDelivery.name})</span><span>₱${selectedDelivery.fee}</span></div>
+        <div class="receipt-total-row"><span>TOTAL</span><span>₱${total.toLocaleString()}</span></div>
+      </div>
+      <hr class="receipt-divider">
+      <div class="receipt-section">
+        <h4>Customer Info</h4>
+        <div class="receipt-meta"><span>Name</span><span>${document.getElementById('fname').value} ${document.getElementById('lname').value}</span></div>
+        <div class="receipt-meta"><span>Phone</span><span>${document.getElementById('phone').value}</span></div>
+        <div class="receipt-meta"><span>Address</span><span>${document.getElementById('address').value}</span></div>
+        ${document.getElementById('landmark').value?`<div class="receipt-meta"><span>Landmark</span><span>${document.getElementById('landmark').value}</span></div>`:''}
+        <div class="receipt-meta"><span>Payment</span><span>${selectedPayment}</span></div>
+        <div class="receipt-meta"><span>Delivery via</span><span>${selectedDelivery.name}</span></div>
+        <div class="receipt-meta"><span>Date & Time</span><span>${dateStr} · ${timeStr}</span></div>
+      </div>
+      <div class="receipt-qr">
+        <div class="qr-box">
+          ${generateMiniQR()}
+        </div>
+        <div>
+          <p style="font-size:0.75rem;color:#555;font-weight:600">ORDER QR CODE</p>
+          <p style="font-size:0.85rem;color:#222;margin-top:2px;font-weight:700">${finalOrderId}</p>
+          <p style="font-size:0.7rem;color:#888;margin-top:2px">Show to rider for verification</p>
+        </div>
+      </div>
+    `;
+
+    // Clear cart
+    cart = [];
+    updateCart();
+    showSection('receipt');
+    showToast('🎉 Order placed successfully!', 'success');
   });
-
-  // Build receipt
-  document.getElementById('receiptContent').innerHTML = `
-    <div class="receipt-header">
-      <h2>SMOKYADI</h2>
-      <p>Online Vape Shop · Cebu City</p>
-    </div>
-    <div class="receipt-status">
-      <div class="status-icon">✅</div>
-      <div class="status-text">
-        <strong>Order Placed Successfully!</strong>
-        <span>Order ID: ${orderId}</span>
-      </div>
-    </div>
-    <hr class="receipt-divider">
-    <div class="receipt-section">
-      <h4>Order Details</h4>
-      ${cart.map(i=>`<div class="receipt-item"><span>${i.name} × ${i.qty}</span><span>₱${(i.price*i.qty).toLocaleString()}</span></div>`).join('')}
-    </div>
-    <div class="receipt-section">
-      <div class="receipt-item"><span>Subtotal</span><span>₱${subtotal.toLocaleString()}</span></div>
-      <div class="receipt-item"><span>Delivery (${selectedDelivery.name})</span><span>₱${selectedDelivery.fee}</span></div>
-      <div class="receipt-total-row"><span>TOTAL</span><span>₱${total.toLocaleString()}</span></div>
-    </div>
-    <hr class="receipt-divider">
-    <div class="receipt-section">
-      <h4>Customer Info</h4>
-      <div class="receipt-meta"><span>Name</span><span>${document.getElementById('fname').value} ${document.getElementById('lname').value}</span></div>
-      <div class="receipt-meta"><span>Phone</span><span>${document.getElementById('phone').value}</span></div>
-      <div class="receipt-meta"><span>Address</span><span>${document.getElementById('address').value}</span></div>
-      ${document.getElementById('landmark').value?`<div class="receipt-meta"><span>Landmark</span><span>${document.getElementById('landmark').value}</span></div>`:''}
-      <div class="receipt-meta"><span>Payment</span><span>${selectedPayment}</span></div>
-      <div class="receipt-meta"><span>Delivery via</span><span>${selectedDelivery.name}</span></div>
-      <div class="receipt-meta"><span>Date & Time</span><span>${dateStr} · ${timeStr}</span></div>
-    </div>
-    <div class="receipt-qr">
-      <div class="qr-box">
-        ${generateMiniQR()}
-      </div>
-      <div>
-        <p style="font-size:0.75rem;color:#555;font-weight:600">ORDER QR CODE</p>
-        <p style="font-size:0.85rem;color:#222;margin-top:2px;font-weight:700">${orderId}</p>
-        <p style="font-size:0.7rem;color:#888;margin-top:2px">Show to rider for verification</p>
-      </div>
-    </div>
-  `;
-
-  // Clear cart
-  cart = [];
-  updateCart();
-  showSection('receipt');
-  showToast('🎉 Order placed successfully!', 'success');
 }
 
 function generateMiniQR() {
@@ -1229,7 +1226,12 @@ function refreshDeliveries() {
   renderDeliveries();
 }
 
-function renderDeliveries() {
+async function renderDeliveries() {
+  try {
+    const res = await fetch(API_URL + '/orders');
+    orders = await res.json();
+  } catch(err) { console.error(err); }
+  
   const list = document.getElementById('deliveriesList');
   list.innerHTML = orders.map((o,i) => `
     <div class="delivery-card ${o.urgent?'urgent':''}">
@@ -1237,7 +1239,7 @@ function renderDeliveries() {
       <div class="del-info">
         <h4>${o.customer}</h4>
         <p>📍 ${o.address} · 📞 ${o.phone}</p>
-        <div class="del-items">🛍️ ${o.items}</div>
+        <div class="del-items">🛍️ ${o.OrderItems.map(item => item.Product ? item.Product.name + ' x' + item.quantity : 'Unknown x' + item.quantity).join(', ')}</div>
         <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span style="font-size:0.75rem;color:var(--pink-glow);font-weight:700">₱${o.total.toLocaleString()}</span>
           <span style="font-size:0.7rem;color:var(--text-muted)">via ${o.service} · ${o.time}</span>
@@ -1246,8 +1248,8 @@ function renderDeliveries() {
       </div>
       <div class="del-actions">
         <span class="status-pill status-${o.status}">${o.status === 'pending'?'Pending':o.status==='picked'?'Picked Up':'Delivered'}</span>
-        ${o.status==='pending'?`<button class="accept-btn" onclick="acceptDelivery(${i})">Accept</button>`:''}
-        ${o.status==='picked'?`<button class="accept-btn" onclick="markDelivered(${i})">Mark Delivered</button>`:''}
+        ${o.status==='pending'?`<button class="accept-btn" onclick="acceptDelivery('${o.id}')">Accept</button>`:''}
+        ${o.status==='picked'?`<button class="accept-btn" onclick="markDelivered('${o.id}')">Mark Delivered</button>`:''}
       </div>
     </div>
   `).join('');
@@ -1255,14 +1257,20 @@ function renderDeliveries() {
   document.getElementById('statActive').textContent = orders.filter(o=>o.status==='picked').length;
 }
 
-function acceptDelivery(i) {
-  orders[i].status = 'picked';
+async function acceptDelivery(id) {
+  await fetch(API_URL + '/orders/' + id + '/status', {
+    method: 'PUT', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({status: 'picked'})
+  });
   renderDeliveries();
   showToast('✅ Delivery accepted! Head to Smokyadi to pick up.', 'success');
 }
 
-function markDelivered(i) {
-  orders[i].status = 'delivered';
+async function markDelivered(id) {
+  await fetch(API_URL + '/orders/' + id + '/status', {
+    method: 'PUT', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({status: 'delivered'})
+  });
   const today = parseInt(document.getElementById('statToday').textContent);
   document.getElementById('statToday').textContent = today + 1;
   renderDeliveries();
@@ -1289,7 +1297,7 @@ function showToast(msg, type='') {
 }
 
 // ===== INIT =====
-renderProducts();
+loadProducts();
 </script>
 </body>
 </html>
